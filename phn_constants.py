@@ -7,7 +7,7 @@ FREQ = (0.95, 0.6, 0.3, 0.1)  # Häufigkeit eines Profilmerkmals bei einer Perso
 FREQ_P = (0.15, 0.25, 0.35, 0.25)  # Anteile dieser Häufigkeiten an den Profilmerkmalen
 K_MIN_FEAT, K_MAX_FEAT = 4, 12     # Zahl der Profilmerkmale je Krankheit (gleichverteilt, beide Grenzen inklusive)
 BG_BASE, BG_SLOPE, BG_POWER = 0.01, 0.2, 2   # Hintergrundrate eines Merkmals = 0,01 + 0,2 * (Beliebtheit / größte Beliebtheit)^2
-PRIOR_ZIPF_EXP = 1.0          # Vorab "nach Häufigkeit": Zipf-Exponent 1
+PRIOR_ZIPF_EXP = 1.0          # Prior "nach Häufigkeit": Zipf-Exponent 1
 LAPLACE_A = 0.5               # Add-½-Glättung (je Seite 0,5; Name aus früheren Fassungen) bei geschätzter Wissensbasis
 PROB_FLOOR = 1e-6             # Untergrenze der Häufigkeiten im Logarithmus
 SIMPLE_THRESHOLD = 0.05       # "Zahl Übereinstimmungen" zählt Merkmale mit geschätzter Häufigkeit über dieser Schwelle
@@ -26,7 +26,7 @@ RANKER_NAMES = {
     "NB": "Naive Bayes (Add-½-Glättung)",
     "NS3": "Naive Bayes (Schrumpfung 3)",
     "NS10": "Naive Bayes (Schrumpfung 10)",
-    "NB0": "Naive Bayes ohne Vorab",
+    "NB0": "Naive Bayes ohne Prior",
     "NBp": "nur dokumentierte Merkmale",
     "IC": "Häufigkeit × Informationsgehalt",
     "OV": "Zahl Übereinstimmungen",
@@ -43,7 +43,7 @@ KB_OPTIONS = (0, 1, 3, 10, 30)       # 0 = Wissensbasis bekannt, sonst Fälle je
 Q_OPTIONS = (0.0, 0.3, 0.6)
 A_OPTIONS = (1.0, 0.5, 0.2)
 FP_OPTIONS = (0.0, 0.02, 0.05)
-PR_OPTIONS = (0, 1)                  # 0 = Vorab gleichverteilt, 1 = Vorab nach Häufigkeit (Zipf)
+PR_OPTIONS = (0, 1)                  # 0 = Prior gleichverteilt, 1 = Prior nach Häufigkeit (Zipf)
 SEED_MAX, DEFAULT_SEED = 999999, 35
 DEFAULT = {"nd": 200, "kb": 0, "q": 0.3, "a": 1.0, "fp": 0.0, "pr": 0, "seed": DEFAULT_SEED}
 # Rechenaufwand am Regler-Maximum (ND 1000, 1500 Patienten, fünf Welten): Matrizen 1500 x 1000 je Ranker, Profil-Schätzung

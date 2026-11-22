@@ -26,7 +26,7 @@ def build_pdf(settings, kennzahlen: dict, verdicts: tuple, n_worlds: int, n_pati
     pdf.set_font("Helvetica", "", 10)
     rows = [("Krankheiten", P.label("nd_select", settings.nd)), ("Wissensbasis", P.label("kb_select", settings.kb)),
             ("Dokumentationsverlust", P.label("q_select", settings.q)), ("Abdeckung", P.label("a_select", settings.a)),
-            ("falsche Einträge", P.label("fp_select", settings.fp)), ("Vorab", P.label("pr_select", settings.pr)),
+            ("falsche Einträge", P.label("fp_select", settings.fp)), ("Prior", P.label("pr_select", settings.pr)),
             ("Zufalls-Seed", str(settings.seed)), ("Messung", f"{n_worlds} Welten x {n_patients} Patienten")]
     for k, v in rows:
         pdf.cell(60, 6, _ascii(k))

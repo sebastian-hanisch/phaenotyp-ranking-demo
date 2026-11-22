@@ -80,8 +80,8 @@ with st.sidebar:
     q = _stufe("Dokumentationsverlust q", "q_select", "Anteil der vorhandenen Merkmale, der nicht aufgeschrieben wird.")
     a = _stufe("Geprüfte Merkmale (Abdeckung)", "a_select", "Anteil der Merkmale, die überhaupt abgefragt werden. Was nicht geprüft wurde, steht als „nicht dokumentiert“.")
     fp = _stufe("Falsche Einträge", "fp_select", "Wahrscheinlichkeit, mit der ein nicht vorhandenes Merkmal fälschlich in der Akte steht. Die Wissensbasis kennt diese Fehler nicht, das Orakel schon.")
-    st.markdown("**Vorab**")
-    pr = _stufe("Vorab-Wahrscheinlichkeit der Krankheiten", "pr_select", "gleichverteilt (Spezialzentrum) oder nach Häufigkeit (Zipf-Verteilung, wenige häufige und viele seltene Krankheiten).")
+    st.markdown("**Prior**")
+    pr = _stufe("Prior-Wahrscheinlichkeit der Krankheiten", "pr_select", "gleichverteilt (Spezialzentrum) oder nach Häufigkeit (Zipf-Verteilung, wenige häufige und viele seltene Krankheiten).")
     st.markdown("**Zufall**")
     seed = st.number_input("Zufalls-Seed der Messung", *P.bounds("seed_input"), key="seed_input", step=1)
     st.button("🎲 Neue Welten würfeln", width="stretch", on_click=P.randomize_seed)
@@ -157,10 +157,10 @@ with st.expander("🔧 Wie wir das erreichen – vollständiger Methodenvergleic
     with tab_r:
         st.markdown(UI.ranker_table(kz["summary"]))
         st.markdown(
-            "- **Orakel:** exakter Posterior des Erzeugers; kennt die wahren Häufigkeiten, das wahre Vorab, die Abdeckung und die falschen Einträge.\n"
+            "- **Orakel:** exakter Posterior des Erzeugers; kennt die wahren Häufigkeiten, den wahren Prior, die Abdeckung und die falschen Einträge.\n"
             "- **Naive Bayes (Add-½-Glättung):** log P(d) plus für jedes Merkmal log g beziehungsweise log (1 − g); nicht Dokumentiertes zählt als abwesend; die Häufigkeiten g sind mit Add-½-Glättung geschätzt (zu jeder Zählung wird 0,5 addiert).\n"
             "- **Naive Bayes (Schrumpfung 3 und 10):** dasselbe mit Häufigkeiten, die zum Merkmalsmittel geschrumpft sind (Pseudozählung 3 beziehungsweise 10); bei bekannter Wissensbasis gleich der Variante mit Add-½-Glättung.\n"
-            "- **Naive Bayes ohne Vorab:** die Variante mit Add-½-Glättung ohne den Vorab-Term.\n"
+            "- **Naive Bayes ohne Prior:** die Variante mit Add-½-Glättung ohne den Prior-Term.\n"
             "- **Nur dokumentierte Merkmale:** nur dokumentierte Merkmale zählen, Abwesenheit ist keine Evidenz.\n"
             "- **Häufigkeit × Informationsgehalt:** Summe über dokumentierte Merkmale von Häufigkeit mal Informationsgehalt (seltene Merkmale zählen mehr).\n"
             "- **Zahl Übereinstimmungen:** wie viele dokumentierte Merkmale das Profil überhaupt kennt (Häufigkeit über 0,05); bei Gleichstand zufällige Reihenfolge."
@@ -218,7 +218,7 @@ with st.expander("Wie funktioniert diese Demo?"):
 **Die Welt.** {C.NS} Merkmale mit Zipf-verteilter Beliebtheit: beliebte Merkmale kommen in vielen Krankheitsprofilen und im Hintergrund vor und tragen wenig Information. Jede Krankheit hat
 {C.K_MIN_FEAT} bis {C.K_MAX_FEAT} Profilmerkmale mit Häufigkeit 0,95, 0,6, 0,3 oder 0,1. Ein vorhandenes Merkmal wird mit Wahrscheinlichkeit 1 − q aufgeschrieben, dazu kommt eine Hintergrundrate je Merkmal.
 
-**Patienten.** Krankheit nach dem Vorab, Merkmale unabhängig gegeben die Krankheit. Patienten ohne jedes dokumentierte Merkmal werden nicht gerankt: in den vorgerechneten Zellen bleiben 97,8 Prozent der Patienten in der Voreinstellung, 93,9 Prozent bei Dokumentationsverlust 0,6, 84,9 Prozent bei Abdeckung 0,5 und 53,4 Prozent bei Abdeckung 0,2; die Recall-Werte gelten für die gerankten Patienten. Mit Abdeckung unter 1 wird nur ein Teil der Merkmale geprüft.
+**Patienten.** Krankheit nach dem Prior, Merkmale unabhängig gegeben die Krankheit. Patienten ohne jedes dokumentierte Merkmal werden nicht gerankt: in den vorgerechneten Zellen bleiben 97,8 Prozent der Patienten in der Voreinstellung, 93,9 Prozent bei Dokumentationsverlust 0,6, 84,9 Prozent bei Abdeckung 0,5 und 53,4 Prozent bei Abdeckung 0,2; die Recall-Werte gelten für die gerankten Patienten. Mit Abdeckung unter 1 wird nur ein Teil der Merkmale geprüft.
 
 **Wissensbasis.** Entweder die wahren Häufigkeiten, oder Häufigkeiten aus gezogenen Fällen je Krankheit. Aus denselben Fällen entstehen drei Schätzungen: Add-½-Glättung sowie Schrumpfung zum Merkmalsmittel mit Pseudozählung 3 und 10; sie speisen drei Naive-Bayes-Varianten nebeneinander.
 
@@ -256,14 +256,14 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/phaenotyp-ranking-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben: die dokumentierten Merkmale $x$ eines Patienten, die Wissensbasis (Häufigkeiten $g$) und das Vorab $\pi$. Gesucht: eine Rangliste der Krankheiten $d$.
+**Lesehilfe.** Gegeben: die dokumentierten Merkmale $x$ eines Patienten, die Wissensbasis (Häufigkeiten $g$) und der Prior $\pi$. Gesucht: eine Rangliste der Krankheiten $d$.
 
 | Symbol | Bedeutung |
 |---|---|
 | $d$, $s$ | Krankheit, Merkmal |
 | $x_s \in \{0,1\}$ | Merkmal $s$ ist dokumentiert |
 | $z_s \in \{0,1\}$ | Merkmal $s$ wurde geprüft |
-| $\pi_d$ | Vorab der Krankheit $d$ |
+| $\pi_d$ | Prior der Krankheit $d$ |
 | $f_{ds}$ | Häufigkeit des Profilmerkmals bei Krankheit $d$ |
 | $q$ | Dokumentationsverlust |
 | $b_s$ | Hintergrundrate des Merkmals $s$ |
@@ -292,7 +292,7 @@ with st.expander("📐 Mathematische Formulierung"):
     st.latex(r"\mathrm{IC}_s = -\ln \bar g_s - \min_{s'}\bigl(-\ln \bar g_{s'}\bigr) + 0{,}001, \qquad \mathrm{score}(d) = \sum_s x_s\,\hat g_{ds}\,\mathrm{IC}_s")
     st.markdown("Recall@$k$ mit zufälliger Auflösung von Gleichständen ($r_i$ kleinster Rang der wahren Krankheit, $t_i$ Zahl der Gleichstände mit ihr):")
     st.latex(r"\mathrm{Recall@}k = \frac{1}{N}\sum_{i=1}^{N} \min\Bigl(1,\; \max\Bigl(0,\; \frac{k - r_i + 1}{t_i + 1}\Bigr)\Bigr)")
-    st.caption("Der Formelblock zeigt Erzeuger, Orakel, Naive Bayes, Schätzung, Häufigkeit × Informationsgehalt und Recall. Nicht in den Gleichungen stehen: die Varianten Naive Bayes ohne Vorab, nur dokumentierte Merkmale und Zahl Übereinstimmungen, "
+    st.caption("Der Formelblock zeigt Erzeuger, Orakel, Naive Bayes, Schätzung, Häufigkeit × Informationsgehalt und Recall. Nicht in den Gleichungen stehen: die Varianten Naive Bayes ohne Prior, nur dokumentierte Merkmale und Zahl Übereinstimmungen, "
                "die Untergrenze 10⁻⁶ der Häufigkeiten in den Logarithmen und die Zufallsziehungen (die Untergrenze 0,001 des Merkmalsmittels steht im Text neben den Gleichungen) "
                "(Profilmerkmale ohne Zurücklegen proportional zur Beliebtheit, Häufigkeiten 0,95 / 0,6 / 0,3 / 0,1 "
                "mit den Anteilen 15 / 25 / 35 / 25 Prozent); sie stehen im README und im Code.")
