@@ -232,10 +232,10 @@ with st.expander("Wie funktioniert diese Demo?"):
         "| Annahme der Demo | Was in der Wirklichkeit anders ist |\n|---|---|\n"
         "| Merkmale unabhängig gegeben die Krankheit | echte Merkmale sind abhängig und haben Hierarchien (Ontologie) |\n"
         "| Das Orakel ist der exakte Posterior des Erzeugers | in echten Daten gibt es kein Orakel |\n"
-        "| 50 bis 1000 Krankheiten, 100 Merkmale | echte Wissensbasen haben mehrere Tausend Krankheiten und Merkmale |\n"
+        "| 50 bis 1000 Krankheiten, 100 Merkmale | echte Wissensbasen haben mehrere Tausend Krankheiten und Merkmale (HPO bei Köhler u. a. 2009: knapp 9000 Begriffe, 4813 Krankheiten) |\n"
         "| Merkmale nur an oder aus | Schweregrad, Alter, Verlauf fehlen |\n"
-        "| Häufigkeiten aus gezogenen Fällen derselben Welt | echte Berichte sind verzerrt und uneinheitlich |\n"
-        "| Falsche Einträge als gleichmäßige Rate | echte Fehler häufen sich bei bestimmten Merkmalen |"
+        "| Häufigkeiten aus gezogenen Fällen derselben Welt | echte Berichte können verzerrt und uneinheitlich sein |\n"
+        "| Falsche Einträge als gleichmäßige Rate | echte Fehler können sich bei bestimmten Merkmalen häufen |"
     )
 
 with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):

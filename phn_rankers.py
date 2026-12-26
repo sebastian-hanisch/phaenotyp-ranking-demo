@@ -17,7 +17,7 @@ def log_prior(prior: np.ndarray) -> np.ndarray:
 
 
 def informationsgehalt(ghat: np.ndarray) -> np.ndarray:
-    """IC_s = -log(mittlere geschätzte Häufigkeit des Merkmals über alle Krankheiten), verschoben auf Minimum 0,001 (Phenomizer-artig)."""
+    """IC_s = -log(mittlere geschätzte Häufigkeit des Merkmals über alle Krankheiten), verschoben auf Minimum 0,001 (vereinfacht, in Anlehnung an Köhler u. a. 2009)."""
     ic = -np.log(np.clip(ghat.mean(axis=0), C.PROB_FLOOR, None))
     return ic - ic.min() + 1e-3
 

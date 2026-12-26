@@ -1,7 +1,6 @@
 # Phänotyp-Ranking – welche seltene Krankheit passt? – Streamlit-Demo
 
-<!-- TODO nach dem Deploy: direkt hierher den Live-Link setzen (Leerzeile davor und danach):
-**[→ Demo live ausprobieren](https://sebastianhanisch-phaenotyp-ranking-demo.streamlit.app/)** -->
+**[→ Demo live ausprobieren](https://sebastianhanisch-phaenotyp-ranking-demo.streamlit.app/)**
 
 Demo zum **Erkennen unter Unsicherheit** für die Website „Sebastian Hanisch – Operations Research und Machine Learning“. Aus wenigen **dokumentierten Merkmalen** (Symptomen) wird eine Rangliste möglicher **seltener Krankheiten** erstellt; die Demo vergleicht sieben Ranker (fünf davon in den Abbildungen, alle in den Tabellen) mit dem **Orakel** und zeigt, woran die Güte der Rangliste hängt: an der **Wissensbasis** (wie viele Fälle je Krankheit bekannt sind), an **Dokumentationslücken** (nicht aufgeschrieben, nicht geprüft, falsch aufgeschrieben) und an der Zahl der Merkmale je Patient.
 
@@ -11,7 +10,7 @@ Demo zum **Erkennen unter Unsicherheit** für die Website „Sebastian Hanisch �
 
 ## Warum dieses Problem
 
-Bei seltenen Krankheiten sind Berichte dünn: je Krankheit gibt es wenige Fälle, aus denen sich die Häufigkeit der Merkmale schätzen lässt. **Kernfrage 1:** Wie viel Wissen braucht eine Rangliste, und ab wann liegt eine einfache Regel vor dem besseren Modell? **Kernfrage 2:** Ist ein nicht dokumentiertes Merkmal abwesend? **Kernfrage 3:** Wie wertet man einen Ranker bei wenigen Positiven aus (AUC gegen Average Precision, Wilson-Intervall, Streuung)?
+Die Demo spielt durch, was passiert, wenn die Häufigkeit der Merkmale je Krankheit nicht bekannt ist, sondern aus wenigen Fällen geschätzt werden muss (1, 3, 10 oder 30 Fälle; zum Vergleich die bekannte Wissensbasis). **Kernfrage 1:** Wie viel Wissen braucht eine Rangliste, und ab wann liegt eine einfache Regel vor dem besseren Modell? **Kernfrage 2:** Ist ein nicht dokumentiertes Merkmal abwesend? **Kernfrage 3:** Wie wertet man einen Ranker bei wenigen Positiven aus (AUC gegen Average Precision, Wilson-Intervall, Streuung)?
 
 ## Befunde und Korrekturen gegenüber der früheren Messung
 
@@ -59,7 +58,7 @@ Eine frühere Messung vor dem Bau (NumPy-Zufall, fünf Welten × 1500 Patienten;
 
 ## Methodik
 
-Acht Ranker: Orakel; Naive Bayes mit Add-½-Glättung; Naive Bayes mit Schrumpfung 3 und 10; Naive Bayes ohne Prior; „nur dokumentierte Merkmale“ (Abwesenheit zählt nicht); „Häufigkeit × Informationsgehalt“ ($\sum_s x_s \hat g_{ds} \mathrm{IC}_s$ mit $\mathrm{IC}_s = -\ln \bar g_s$, anschließend um das Minimum über alle Merkmale verschoben, sodass der kleinste Wert 0,001 ist; Phenomizer-artig, nicht der Originalalgorithmus); „Zahl Übereinstimmungen“ (dokumentierte Merkmale mit geschätzter Häufigkeit über 0,05).
+Acht Ranker: Orakel; Naive Bayes mit Add-½-Glättung; Naive Bayes mit Schrumpfung 3 und 10; Naive Bayes ohne Prior; „nur dokumentierte Merkmale“ (Abwesenheit zählt nicht); „Häufigkeit × Informationsgehalt“ ($\sum_s x_s \hat g_{ds} \mathrm{IC}_s$ mit $\mathrm{IC}_s = -\ln \bar g_s$, anschließend um das Minimum über alle Merkmale verschoben, sodass der kleinste Wert 0,001 ist; vereinfacht, in Anlehnung an Köhler u. a. 2009, *Am. J. Hum. Genet.* 85(4):457–464, PMC2756558: dort steht der Informationsgehalt eines Begriffs als −ln seiner Häufigkeit unter den annotierten Krankheiten, die Ähnlichkeit zweier Begriffe ist der Informationsgehalt ihres informativsten gemeinsamen Vorfahren in der Ontologie, je Anfragebegriff zählt die beste Entsprechung, gemittelt, mit p-Werten aus Zufallsanfragen; hier gibt es keine Ontologie, keine beste Entsprechung und keine p-Werte, und die Häufigkeit ist Gewicht); „Zahl Übereinstimmungen“ (dokumentierte Merkmale mit geschätzter Häufigkeit über 0,05).
 
 **Kennzahlen.** Recall@1, @5, @10: Anteil der **gerankten** Patienten (mit mindestens einem dokumentierten Merkmal), bei denen die wahre Krankheit unter den ersten $k$ steht; Gleichstände werden als Wahrscheinlichkeit gezählt (zufällige Auflösung, $\min(1, \max(0, (k - r + 1)/(t + 1)))$ mit dem kleinsten Rang $r$ und $t$ Gleichständen), nicht als Treffer. Dazu der **reziproke mittlere Rang** $1/(r + t/2)$ (kleinster Rang $r$ plus Hälfte der $t$ Gleichstände); das ist nicht der Erwartungswert von 1/Rang bei zufälliger Auflösung, der bei Gleichständen größer ist (bei drei Gleichständen auf Rang 1 gilt $1/2$ gegen $(1 + 1/2 + 1/3)/3 \approx 0{,}61$). **Einheit:** Patienten (Recall) beziehungsweise Welten (Streuung).
 
@@ -95,10 +94,10 @@ Die Zahlen sind in der Datei und im Test auf eine Stelle gerundet; `test_neu_rec
 - **Echte Merkmalstabellen** haben Abhängigkeiten und Hierarchien (Ontologie), Schweregrad, Alter und Verlauf; hier sind Merkmale unabhängig gegeben die Krankheit und nur an oder aus.
 - **Größe:** 50 bis 1000 Krankheiten und 100 Merkmale, nicht Tausende; zwei Mengen von je fünf Welten. Die Streuung über die Welten und gepaarte Standardfehler stehen bei den Zahlen; Unterschiede unter zwei Standardfehlern werden nicht gedeutet.
 - **Die Schätzungen sind gesetzt:** Add-½-Glättung (0,5 je Zählung), Schrumpfung 3 und 10 (Korrektur 4). Die Aussage „keine Schätzung gewinnt überall“ gilt für diese drei Einstellungen und die vier Fallzahlen.
-- **„Häufigkeit × Informationsgehalt“** ist eine vereinfachte Fassung im Stil bekannter Ähnlichkeitsmaße, nicht ein bestimmtes Werkzeug; Aussagen über sie gelten für diese Regel.
-- **Falsche Einträge** als gleichmäßige Rate je nicht vorhandenem Merkmal; echte Fehler häufen sich bei bestimmten Merkmalen.
+- **„Häufigkeit × Informationsgehalt“** ist eine vereinfachte Fassung in Anlehnung an Köhler u. a. (2009, siehe Methodik), nicht deren Verfahren und nicht ein bestimmtes Werkzeug; Aussagen über sie gelten für diese Regel.
+- **Falsche Einträge** als gleichmäßige Rate je nicht vorhandenem Merkmal; echte Fehler können sich bei bestimmten Merkmalen häufen.
 - **Seltene Klasse:** Scores mit bekannter AUC, keine Ranker dieser Welt; die Streuung der AUC ist die eines Testsatzes mit festem Score, keine Kreuzvalidierung mit wiederholter Anpassung. Die Average Precision hängt bei gleicher AUC an der Form der Verteilung (Korrektur 7).
-- **Stand der Technik** (agentische LLM-Systeme, Vergleichswerkzeuge für Phänotyp und Genom) wurde nur aus Zusammenfassungen gelesen und ist hier **nicht** belegt oder verglichen.
+- **Stand der Technik:** agentische LLM-Systeme und Vergleichswerkzeuge für Phänotyp und Genom sind hier **nicht** verglichen.
 - **Bekannte Probleme:** nur an erfundenen Welten geprüft; die Schätzung aus 30 Fällen bei 1000 Krankheiten rechnet in der Live-Ansicht mehrere Sekunden (mit Wartehinweis, Ergebnis wird je Einstellung zwischengespeichert).
 
 ## Tests
@@ -131,7 +130,7 @@ Die Zahlen sind in der Datei und im Test auf eine Stelle gerundet; `test_neu_rec
 
 ## Bewusst nicht umgesetzt
 
-Ontologie-Hierarchie der Merkmale (Eltern-Kind-Beziehungen), Abhängigkeiten zwischen Merkmalen, Schweregrad und Alter, Genvarianten und Bildmerkmale, echte Wissensbasen (HPO, Orphanet), ein LLM-Ranker (Schlüssel, Kosten, Reproduzierbarkeit und Datenschutz sprechen gegen eine Live-Demo; höchstens als Erklärseite nach Lesen der Quellen im Wortlaut), Abstimmung der Schrumpfung auf getrennten Welten, mehr als 1000 Krankheiten.
+Ontologie-Hierarchie der Merkmale (Eltern-Kind-Beziehungen), Abhängigkeiten zwischen Merkmalen, Schweregrad und Alter, Genvarianten und Bildmerkmale, echte Wissensbasen (HPO, Orphanet), ein LLM-Ranker (Schlüssel, Kosten, Reproduzierbarkeit und Datenschutz sprechen gegen eine Live-Demo), Abstimmung der Schrumpfung auf getrennten Welten, mehr als 1000 Krankheiten.
 
 ## Verwandte Demos mit demselben mathematischen Modell
 
